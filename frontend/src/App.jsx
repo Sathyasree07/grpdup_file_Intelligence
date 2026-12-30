@@ -1,3 +1,4 @@
+const API = `${import.meta.env.VITE_API_URL}/api`;
 import logo from '../images/logo.jpg';
 import React, { useMemo, useState } from 'react';
 import {
@@ -1256,8 +1257,6 @@ async function saveCompletedScan({
   );
 }
 
-
-const API = "http://127.0.0.1:8000/api";
 
 function Stat({ icon, label, value }) {
   return (
