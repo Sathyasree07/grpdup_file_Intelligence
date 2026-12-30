@@ -65,6 +65,8 @@ export default function App() {
   const [baseline, setBaseline] = useState(null);
   const [threshold, setThreshold] = useState(0.82);
 
+  const [inventoryPage, setInventoryPage] = useState(1);
+  const INVENTORY_PAGE_SIZE = 10;
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -91,6 +93,17 @@ export default function App() {
         .includes(filter.toLowerCase())
     );
   }), [records, formatFilter, filter]);
+
+  const totalInventoryPages = Math.ceil(
+  filtered.length / INVENTORY_PAGE_SIZE
+);
+
+const startIndex = (inventoryPage - 1) * INVENTORY_PAGE_SIZE;
+
+const paginatedRecords = filtered.slice(
+  startIndex,
+  startIndex + INVENTORY_PAGE_SIZE
+);
 
   const pairCounts = useMemo(() => {
     const pairs = result?.pairs || [];
@@ -135,6 +148,7 @@ export default function App() {
       file_path: record.path
     });
 
+    
     const url = `${API}/file?${params.toString()}`;
     const newTab = window.open(url, '_blank');
 
@@ -173,6 +187,7 @@ export default function App() {
       });
 
       setScan(data);
+      setInventoryPage(1);
       setNotice(`Inventory ready: ${data.count} supported files found.`);
     } catch (e) {
       setError(e.message);
@@ -208,8 +223,9 @@ export default function App() {
         records: data.records,
         summary: data.before,
         errors: data.scan_errors
-      });
 
+      });
+      setInventoryPage(1);
       setNotice('Analysis completed successfully.');
     } catch (e) {
       setError(e.message);
@@ -498,7 +514,10 @@ async function saveCompletedScan({
               <input
                 id="folder"
                 value={path}
-                onChange={e => setPath(e.target.value)}
+                onChange={e => {
+                  setFilter(e.target.value);
+                  setInventoryPage(1);
+                }}
                 placeholder="Paste a folder path"
               />
 
@@ -628,7 +647,10 @@ async function saveCompletedScan({
 
                   <select
                     value={formatFilter}
-                    onChange={e => setFormatFilter(e.target.value)}
+                    onChange={e => {
+                    setFormatFilter(e.target.value);
+                    setInventoryPage(1);
+                  }}
                   >
                     <option>All</option>
                     {formats.map(format => (
@@ -653,7 +675,7 @@ async function saveCompletedScan({
                   </thead>
 
                   <tbody>
-                    {filtered.slice(0, 500).map(record => (
+                    {paginatedRecords.map(record => (
                       <tr key={record.path}>
                         <td>
                           <div className="file-name">
@@ -712,18 +734,53 @@ async function saveCompletedScan({
                     ))}
                   </tbody>
                 </table>
+                {totalInventoryPages > 0 && (
+  <div className="pagination-container">
 
+    <span className="pagination-info">
+      Showing {startIndex + 1}–
+      {Math.min(startIndex + INVENTORY_PAGE_SIZE, filtered.length)}
+      {" "}of {filtered.length} files
+    </span>
+
+    <div className="pagination-buttons">
+
+      <button
+        className="pagination-btn"
+        onClick={() =>
+          setInventoryPage(prev => Math.max(prev - 1, 1))
+        }
+        disabled={inventoryPage === 1}
+      >
+        Previous
+      </button>
+
+      <span className="pagination-current">
+        Page {inventoryPage} of {totalInventoryPages}
+      </span>
+
+      <button
+        className="pagination-btn"
+        onClick={() =>
+          setInventoryPage(prev =>
+            Math.min(prev + 1, totalInventoryPages)
+          )
+        }
+        disabled={inventoryPage === totalInventoryPages}
+      >
+        Next
+      </button>
+
+    </div>
+  </div>
+)}
                 {filtered.length === 0 && (
                   <div className="empty">
                     No files match this filter.
                   </div>
                 )}
 
-                {filtered.length > 500 && (
-                  <div className="table-foot">
-                    Showing 500 of {filtered.length} files.
-                  </div>
-                )}
+                
               </div>
             </div>
 
