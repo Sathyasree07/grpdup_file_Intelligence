@@ -29,6 +29,18 @@ from core.hasher import sha256_file
 
 
 app = FastAPI(title="GrpDup - File Intelligence API", version="2.0.0", description='File inventory, duplicate detection, safe cleanup and storage insights.')
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://grpdupfileintelligence-git-main-sathya-sree.vercel.app",
+        "https://grpdupfileintelligence.vercel.app",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 # Create database tables when the backend starts
 initialize_database()
 app.add_middleware(
