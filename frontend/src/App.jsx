@@ -12,7 +12,6 @@ import {
   ResponsiveContainer, Tooltip, XAxis, YAxis
 } from 'recharts';
 
-
 <img src={logo} alt="GrpDup Logo" />
 async function call(url, options = {}) {
   const response = await fetch(API + url, {
