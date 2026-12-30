@@ -13,7 +13,7 @@ import {
 } from 'recharts';
 
 
-
+<img src={logo} alt="GrpDup Logo" />
 async function call(url, options = {}) {
   const response = await fetch(API + url, {
     headers: {
